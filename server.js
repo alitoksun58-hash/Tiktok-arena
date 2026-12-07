@@ -64,7 +64,9 @@ const Connector =
   lib.TikTokLiveConnection ||
   lib.WebcastPushConnection;
 
-const live = new Connector("Ali.5858_");
+const live = new Connector("Ali.5858_", {
+  processInitialData: false
+});
 
 live.on("chat", data => {
   const user = data.user || data;
