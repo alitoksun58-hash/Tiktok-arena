@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+
+<html lang="tr">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>TikTok Arena</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{
+
+ margin:0;background:#080b18;color:white;
+
+ font-family:Arial,sans-serif;text-align:center;
+
+}
+
+main{
+
+ max-width:600px;margin:auto;padding:24px 16px;
+
+ min-height:100dvh;
+
+ background:radial-gradient(ellipse at top,#30204f,#080b18 75%);
+
+}
+
+h1{font-size:30px;margin:20px 0}
+
+.gold{color:#ffd700}
+
+.teams{display:flex;gap:12px;margin:24px 0}
+
+.team{flex:1;padding:22px 5px;border-radius:18px}
+
+.pink{background:linear-gradient(135deg,#db2777,#701a75)}
+
+.blue{background:linear-gradient(135deg,#2563eb,#172554)}
+
+.score{font-size:48px;font-weight:bold;margin:10px}
+
+#question{font-size:28px;font-weight:bold;min-height:110px;display:grid;place-items:center}
+
+#timer{font-size:64px;font-weight:bold;color:#ffd700;margin:15px}
+
+.bar{display:flex;height:36px;border-radius:12px;overflow:hidden}
+
+#wb{background:#ec4899;width:50%;transition:width .5s}
+
+#mb{background:#2563eb;flex:1}
+
+.bar div{display:grid;place-items:center;font-weight:bold}
+
+#gift{min-height:50px;color:#ffd700;padding:15px}
+
+#status{font-size:13px;color:#aaa}
+
+.instructions{padding:18px;background:#ffffff0c;border-radius:14px;line-height:1.8}
+
+</style>
+
+</head>
+
+<body>
+
+<main>
+
+<div id="status">Bağlantı bekleniyor...</div>
+
+<h1>KADINLAR <span class="gold">VS</span> ERKEKLER</h1>
+
+<div class="gold" id="round">TUR 1</div>
+
+<div class="teams">
+
+<div class="team pink">
+
+KADINLAR
+
+<div class="score" id="ws">0</div>
+
+Kazanılan tur
+
+</div>
+
+<div class="team blue">
+
+ERKEKLER
+
+<div class="score" id="ms">0</div>
+
+Kazanılan tur
+
+</div>
+
+</div>
+
+<div id="question">Yarışma yükleniyor...</div>
+
+<div class="bar">
+
+<div id="wb">0</div>
+
+<div id="mb">0</div>
+
+</div>
+
+<div id="timer">30</div>
+
+<div class="instructions">
+
+<b>YORUMLARLA OY VER!</b><br>
+
+KADINLAR İÇİN K YAZ<br>
+
+ERKEKLER İÇİN E YAZ
+
+</div>
+
+<div id="gift"></div>
+
+<p>@Ali.5858_</p>
+
+</main>
+
+<script src="/socket.io/socket.io.js"></script>
+
+<script>
+
+const socket=io();
+
+const $=id=>document.getElementById(id);
+
+socket.on("state",s=>{
+
+ $("status").textContent=s.connected
+
+ ? "🔴 TIKTOK CANLI BAĞLI"
+
+ : "TikTok bağlantısı bekleniyor";
+
+ $("round").textContent="TUR "+s.round;
+
+ $("question").textContent=s.question;
+
+ $("timer").textContent=s.time;
+
+ $("ws").textContent=s.womenScore;
+
+ $("ms").textContent=s.menScore;
+
+ const total=s.women+s.men;
+
+ const p=total?s.women/total*100:50;
+
+ $("wb").style.width=p+"%";
+
+ $("wb").textContent=s.women;
+
+ $("mb").textContent=s.men;
+
+});
+
+socket.on("disconnect",()=>{
+
+ $("status").textContent="Sunucu bağlantısı kesildi";
+
+});
+
+let giftTimer;
+
+socket.on("gift",g=>{
+
+ $("gift").textContent="🎁 "+g.message;
+
+ clearTimeout(giftTimer);
+
+ giftTimer=setTimeout(()=>{
+
+ $("gift").textContent="";
+
+ },5000);
+
+});
+
+</script>
+
+</body>
+
+</html>
